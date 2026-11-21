@@ -46,8 +46,8 @@ function render(){
  $('title').textContent=g.name;
  $('tag').textContent=g.tag;
  $('info').textContent=g.company+' · '+g.bills[0].p.map(v=>fmt(v,2)).join(' / ')+' kW';
- const delta=x=>'<b class="num '+(x>=0?'save':'loss')+'">'+(x>0?'+':'')+money(x)+'</b>';
- const ranking=rank.map(x=>'<details class="offer"><summary><span><b>'+escapeHTML(x.o.name)+'</b><small>'+escapeHTML(x.o.company)+'</small></span><span class="num">'+money(x.cost)+'</span>'+delta(x.delta)+'</summary><p>Energía '+money(x.energy)+' · Potencia '+money(x.power)+' (antes de impuestos).</p><p>'+escapeHTML(x.o.model.note)+'</p>'+offerInfo(x.o)+'</details>').join('');
+ const delta=x=>'<b class="num '+(x>=0?'save':'loss')+'">'+'<span class="metric-label">Ahorro</span>'+(x>0?'+':'')+money(x)+'</b>';
+ const ranking=rank.map(x=>'<details class="offer"><summary><span><b>'+escapeHTML(x.o.name)+'</b><small>'+escapeHTML(x.o.company)+'</small></span><span class="num">'+'<span class="metric-label">Coste total</span>'+money(x.cost)+'</span>'+delta(x.delta)+'</summary><p>Energía '+money(x.energy)+' · Potencia '+money(x.power)+' (antes de impuestos).</p><p>'+escapeHTML(x.o.model.note)+'</p>'+offerInfo(x.o)+'</details>').join('');
  const missing=other.map(({o,why})=>'<details><summary>'+escapeHTML(o.company)+' · '+escapeHTML(o.name)+'</summary><p><b>'+escapeHTML(why)+'</b></p>'+offerInfo(o)+'</details>').join('');
  const summary=change?best.o.name:'Mantener el contrato de referencia';
  const holder=change?best.o.company+(best.o.admit.startsWith('Admite')?'':' · Admisión pendiente'):g.company;
@@ -60,6 +60,7 @@ function render(){
 }
 function selectSupply(index){
  selected=index;
+ $('mobile-supply').value=String(index);
  document.querySelectorAll('.supply').forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
  const bills=DATA.supplies[index].bills;
  $('period').innerHTML='<option value="all">Todo el historial</option>'+bills.map((b,i)=>'<option value="'+i+'">'+dateRange(b)+'</option>').join('');
@@ -67,6 +68,8 @@ function selectSupply(index){
 }
 $('nav').innerHTML='<h3>Mis suministros · 7</h3>'+DATA.supplies.map(g=>'<button class="supply"><strong>'+escapeHTML(g.name)+'</strong><small>'+g.tag+'</small></button>').join('');
 document.querySelectorAll('.supply').forEach((button,i)=>button.addEventListener('click',()=>selectSupply(i)));
+$('mobile-supply').innerHTML=DATA.supplies.map((g,i)=>'<option value="'+i+'">'+escapeHTML(g.name)+' · '+escapeHTML(g.tag)+'</option>').join('');
+$('mobile-supply').addEventListener('change',event=>selectSupply(Number(event.target.value)));
 $('period').addEventListener('change',render);
 $('conditional').addEventListener('change',render);
 selectSupply(0);
